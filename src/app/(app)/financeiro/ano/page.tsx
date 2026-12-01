@@ -68,6 +68,9 @@ export default async function PaginaAno(props: PageProps<"/financeiro/ano">) {
   // coisas que não se comparam.
   const tetoDinheiro = Math.max(...r.meses.map((m) => m.seu), 1);
   const tetoClientes = Math.max(...r.meses.map((m) => m.clientesNovas), 1);
+  // A barra do bloco de serviços compara QUANTIDADE, que é o que ela quis
+  // saber. O valor fica ao lado, em texto, porque não divide eixo com contagem.
+  const tetoServico = Math.max(...r.porServico.map((s) => s.quantos), 1);
 
   const temMovimento = r.total.atendimentos > 0 || r.total.entrou > 0;
 
@@ -127,9 +130,9 @@ export default async function PaginaAno(props: PageProps<"/financeiro/ano">) {
               tom="bom"
             />
             <Destaque
-              rotulo="Entrou no ano"
-              valor={formatarReal(r.total.entrou)}
-              explica="pela data do pagamento"
+              rotulo="Já recebido"
+              valor={formatarReal(r.total.recebido)}
+              explica="destes atendimentos, em qualquer data"
             />
             <Destaque
               rotulo="Ainda a receber"
@@ -155,7 +158,7 @@ export default async function PaginaAno(props: PageProps<"/financeiro/ano">) {
                 <span>mês</span>
                 <span />
                 <span className="text-right">seu</span>
-                <span className="text-right">entrou</span>
+                <span className="text-right">já recebido</span>
                 <span className="text-right">a receber</span>
               </div>
 
@@ -170,14 +173,86 @@ export default async function PaginaAno(props: PageProps<"/financeiro/ano">) {
                   {formatarReal(r.total.seu)}
                 </span>
                 <span className="hidden text-right text-sm font-semibold tabular-nums text-texto sm:block">
-                  {formatarReal(r.total.entrou)}
+                  {formatarReal(r.total.recebido)}
                 </span>
                 <span className="hidden text-right text-sm font-semibold tabular-nums text-texto sm:block">
                   {formatarReal(r.total.aReceber)}
                 </span>
               </div>
             </Cartao>
+
+            {/*
+              As três colunas acima contam pela data do ATENDIMENTO. Esta linha
+              conta pela data do PAGAMENTO, e por isso fica de fora da tabela:
+              somá-la às outras misturaria duas contas diferentes. Ela existe
+              porque explica a diferença — o sinal de uma noiva de {ano} pode
+              ter entrado no caixa do ano anterior.
+            */}
+            <p className="mt-2 text-xs text-texto-fraco">
+              Pelo caixa, o dinheiro que entrou durante {ano} foi{" "}
+              <strong className="font-medium text-texto-suave">{formatarReal(r.total.entrou)}</strong>
+              . É outra conta: aqui pesa a data em que a cliente pagou, não a data do atendimento.
+            </p>
           </section>
+
+          {/* ───────── quantos de cada serviço ───────── */}
+          {r.porServico.length > 0 && (
+            <section className="mb-10">
+              <div className="mb-3">
+                <h2 className="text-sm font-semibold uppercase tracking-wide text-texto">
+                  Serviços do ano
+                </h2>
+                <p className="mt-0.5 text-xs text-texto-fraco">
+                  Quantos de cada você fez em {ano}, e quanto cada um somou. A barra compara a{" "}
+                  <strong className="font-medium">quantidade</strong>.
+                </p>
+              </div>
+
+              <Cartao className="divide-y divide-borda-suave">
+                <div className="hidden grid-cols-[12rem_minmax(0,1fr)_3.5rem_7rem] gap-3 px-4 py-2 text-xs font-medium uppercase tracking-wide text-texto-fraco sm:grid">
+                  <span>serviço</span>
+                  <span />
+                  <span className="text-right">quantos</span>
+                  <span className="text-right">total</span>
+                </div>
+
+                {r.porServico.map((s) => (
+                  <div
+                    key={s.nome}
+                    className="grid grid-cols-[minmax(0,1fr)_3.5rem_7rem] items-center gap-3 px-4 py-2.5 sm:grid-cols-[12rem_minmax(0,1fr)_3.5rem_7rem]"
+                  >
+                    {/*
+                      Quebra em duas linhas em vez de cortar com reticências:
+                      "Maquiagem de noiva • opção 1" e "• opção 2" viram o mesmo
+                      "Maquiagem de noi…" no celular, e aí a lista mente.
+                    */}
+                    <span className="text-sm leading-snug text-texto">{s.nome}</span>
+                    {/* Escondida no celular: a linha já tem nome, contagem e valor. */}
+                    <div className="hidden sm:block">
+                      <Barra parte={s.quantos / tetoServico} />
+                    </div>
+                    <span className="text-right text-sm font-medium tabular-nums text-texto">
+                      × {s.quantos}
+                    </span>
+                    <span className="text-right text-sm tabular-nums text-texto-suave">
+                      {formatarReal(s.total)}
+                    </span>
+                  </div>
+                ))}
+
+                <div className="grid grid-cols-[minmax(0,1fr)_3.5rem_7rem] items-center gap-3 px-4 py-3 sm:grid-cols-[12rem_minmax(0,1fr)_3.5rem_7rem]">
+                  <span className="text-sm font-semibold text-texto">ano</span>
+                  <span className="hidden sm:block" />
+                  <span className="text-right text-sm font-semibold tabular-nums text-texto">
+                    × {r.total.atendimentos}
+                  </span>
+                  <span className="text-right text-sm font-semibold tabular-nums text-texto">
+                    {formatarReal(r.total.combinado)}
+                  </span>
+                </div>
+              </Cartao>
+            </section>
+          )}
 
           {/* ───────── clientes mês a mês ───────── */}
           <section className="mb-10">
@@ -290,7 +365,7 @@ function LinhaMes({ m, teto }: { m: MesDoAno; teto: number }) {
         {formatarReal(m.seu)}
       </span>
       <span className="hidden text-right text-sm tabular-nums text-texto-suave sm:block">
-        {formatarReal(m.entrou)}
+        {formatarReal(m.recebido)}
       </span>
       <span
         className={`hidden text-right text-sm tabular-nums sm:block ${

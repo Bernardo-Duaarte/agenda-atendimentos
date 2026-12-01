@@ -346,6 +346,7 @@ export async function relatorioDoAno(ano: number) {
         taxaDeslocamentoCentavos: true,
         repasseCentavos: true,
         status: true,
+        servico: { select: { id: true, nome: true } },
         pagamentos: { select: { valorCentavos: true, tipo: true } },
       },
     }),
@@ -392,10 +393,25 @@ export async function relatorioDoAno(ano: number) {
   const mesDe = (d: Date) => paraInputDate(d).slice(0, 7);
   const em = (d: Date) => meses.get(mesDe(d));
 
+  /**
+   * Quantos de cada serviço no ano — quantas maquiagens, quantos penteados.
+   *
+   * Conta pelo mesmo critério do resto do bloco: só o que está fechado. Um
+   * pré-agendamento não é um serviço feito, e contá-lo aqui faria a soma das
+   * quantidades não bater com os atendimentos do ano logo acima.
+   */
+  const porServico = new Map<string, { nome: string; quantos: number; total: number }>();
+
   for (const a of atendimentos) {
     const linha = em(a.inicio);
     if (!linha) continue;
     const total = a.precoCentavos + a.taxaDeslocamentoCentavos;
+
+    const s = porServico.get(a.servico.id) ?? { nome: a.servico.nome, quantos: 0, total: 0 };
+    s.quantos += 1;
+    s.total += total;
+    porServico.set(a.servico.id, s);
+
     const recebido = a.pagamentos.reduce((t, p) => t + p.valorCentavos, 0);
     linha.atendimentos += 1;
     linha.combinado += total;
@@ -447,6 +463,8 @@ export async function relatorioDoAno(ano: number) {
       clientesNovas: somar("clientesNovas"),
       primeiraVez: somar("primeiraVez"),
     },
+    /** Do maior para o menor em dinheiro, como na tela do mês. */
+    porServico: [...porServico.values()].sort((a, b) => b.total - a.total),
     porOrigem: origens
       .map((o) => ({ origem: o.origem, quantas: o._count }))
       .sort((a, b) => b.quantas - a.quantas),
