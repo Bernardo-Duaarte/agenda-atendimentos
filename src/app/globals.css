@@ -57,6 +57,16 @@
   --e-positivo-fundo: #0a2b20;
   --e-positivo-texto: #8fe3bd;
 
+  /* Quem atende — ver o bloco de comentário antes de --pessoa-voce.
+     Sua cor não está aqui: --pessoa-voce aponta para --acao, que já troca
+     de valor sozinha nos dois blocos do tema escuro. */
+  --e-pessoa-1: #7aa7ff;
+  --e-pessoa-2: #e8b45a;
+  --e-pessoa-3: #e58fd0;
+  --e-pessoa-4: #6ad48d;
+  --e-pessoa-5: #4fd1c5;
+  --e-pessoa-6: #ef9ddf;
+
   /* --- tema claro, aplicado por padrão --- */
   --fundo: #faf6f1;
   --superficie: #fffdfb;
@@ -83,6 +93,29 @@
   --positivo: #1c6b4f;
   --positivo-fundo: #dcf1e6;
   --positivo-texto: #15563f;
+
+  /**
+   * Quem atende: você ou cada parceira.
+   *
+   * Numeradas, e não nomeadas por cor, porque quem recebe cada uma é a ordem
+   * de cadastro da parceira — "pessoa-2" continua certo se amanhã o tom mudar.
+   * Você fica com a cor de marca: é a sua agenda.
+   *
+   * A cor NUNCA informa sozinha. Quando o dia tem mais de uma pessoa, a linha
+   * também traz o nome escrito — a cor só acelera a leitura de relance.
+   *
+   * Os tons foram escolhidos medindo: todos acima de 3:1 contra o cartão nos
+   * dois temas (mínimo WCAG para elemento gráfico), e separados entre si em
+   * OKLab, com as quatro primeiras — as que estão em uso — acima de ~15, que
+   * é o limiar de "dá para distinguir de relance".
+   */
+  --pessoa-voce: var(--acao);
+  --pessoa-1: #1d4ed8;
+  --pessoa-2: #946800;
+  --pessoa-3: #6b21a8;
+  --pessoa-4: #15803d;
+  --pessoa-5: #0f766e;
+  --pessoa-6: #a21caf;
 
   color-scheme: light dark;
 }
@@ -114,6 +147,12 @@
     --positivo: var(--e-positivo);
     --positivo-fundo: var(--e-positivo-fundo);
     --positivo-texto: var(--e-positivo-texto);
+    --pessoa-1: var(--e-pessoa-1);
+    --pessoa-2: var(--e-pessoa-2);
+    --pessoa-3: var(--e-pessoa-3);
+    --pessoa-4: var(--e-pessoa-4);
+    --pessoa-5: var(--e-pessoa-5);
+    --pessoa-6: var(--e-pessoa-6);
   }
 }
 
@@ -143,6 +182,12 @@
   --positivo: var(--e-positivo);
   --positivo-fundo: var(--e-positivo-fundo);
   --positivo-texto: var(--e-positivo-texto);
+  --pessoa-1: var(--e-pessoa-1);
+  --pessoa-2: var(--e-pessoa-2);
+  --pessoa-3: var(--e-pessoa-3);
+  --pessoa-4: var(--e-pessoa-4);
+  --pessoa-5: var(--e-pessoa-5);
+  --pessoa-6: var(--e-pessoa-6);
 }
 
 /* O que o navegador desenha sozinho — campo de data, teclado, barra de
@@ -179,6 +224,13 @@
   --color-positivo: var(--positivo);
   --color-positivo-fundo: var(--positivo-fundo);
   --color-positivo-texto: var(--positivo-texto);
+  --color-pessoa-voce: var(--pessoa-voce);
+  --color-pessoa-1: var(--pessoa-1);
+  --color-pessoa-2: var(--pessoa-2);
+  --color-pessoa-3: var(--pessoa-3);
+  --color-pessoa-4: var(--pessoa-4);
+  --color-pessoa-5: var(--pessoa-5);
+  --color-pessoa-6: var(--pessoa-6);
 }
 
 body {

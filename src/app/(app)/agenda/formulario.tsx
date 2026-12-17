@@ -63,6 +63,7 @@ export function FormularioAtendimento({
   servicos,
   profissionais,
   atendimento,
+  copia,
   dataInicial,
   clienteInicial,
   janela,
@@ -73,6 +74,11 @@ export function FormularioAtendimento({
   servicos: ServicoOpcao[];
   profissionais: ProfissionalOpcao[];
   atendimento?: AtendimentoEmEdicao;
+  /**
+   * Vindo de "Duplicar": os campos nascem preenchidos como os do outro, mas
+   * isto aqui é um atendimento NOVO — sem id, e a ação é a de criar.
+   */
+  copia?: Omit<AtendimentoEmEdicao, "id">;
   /** Deixa o campo de data já preenchido ao marcar a partir de um dia da agenda. */
   dataInicial?: string;
   /** Vindo de "Agendar atendimento" na ficha da cliente: ela já vem escolhida. */
@@ -84,19 +90,30 @@ export function FormularioAtendimento({
   const [estado, enviar] = useActionState(acao, estadoInicial);
   const erro = (campo: string) => estado.erros?.[campo];
 
+  /**
+   * De onde os campos partem: o atendimento aberto para editar, ou o que está
+   * sendo copiado. Só isso os dois casos têm em comum — quem decide se há id,
+   * se aparece a escolha de tipo e o que diz o botão é `atendimento`.
+   *
+   * O preço entra travado nos dois: copiar um atendimento de R$ 200 combinado
+   * à mão e ver virar R$ 180 ao escolher a hora seria perder justamente o que
+   * se quis copiar.
+   */
+  const partida = atendimento ?? copia;
+
   const [clienteId, setClienteId] = useState(
-    atendimento?.clienteId ?? clienteInicial ?? "",
+    partida?.clienteId ?? clienteInicial ?? "",
   );
-  const [profissionalId, setProfissionalId] = useState(atendimento?.profissionalId ?? "");
-  const [servicoId, setServicoId] = useState(atendimento?.servicoId ?? servicos[0]?.id ?? "");
-  const [local, setLocal] = useState<"ESTUDIO" | "DOMICILIO">(atendimento?.local ?? "ESTUDIO");
-  const [data, setData] = useState(atendimento?.data ?? dataInicial ?? "");
-  const [horaInicio, setHoraInicio] = useState(atendimento?.hora ?? "");
-  const [endereco, setEndereco] = useState(atendimento?.endereco ?? "");
-  const [ida, setIda] = useState(String(atendimento?.deslocamentoIdaMin ?? 30));
-  const [volta, setVolta] = useState(String(atendimento?.deslocamentoVoltaMin ?? 30));
-  const [taxa, setTaxa] = useState(atendimento?.taxaReais ?? "0");
-  const [metros, setMetros] = useState<number | null>(atendimento?.distanciaMetros ?? null);
+  const [profissionalId, setProfissionalId] = useState(partida?.profissionalId ?? "");
+  const [servicoId, setServicoId] = useState(partida?.servicoId ?? servicos[0]?.id ?? "");
+  const [local, setLocal] = useState<"ESTUDIO" | "DOMICILIO">(partida?.local ?? "ESTUDIO");
+  const [data, setData] = useState(partida?.data ?? dataInicial ?? "");
+  const [horaInicio, setHoraInicio] = useState(partida?.hora ?? "");
+  const [endereco, setEndereco] = useState(partida?.endereco ?? "");
+  const [ida, setIda] = useState(String(partida?.deslocamentoIdaMin ?? 30));
+  const [volta, setVolta] = useState(String(partida?.deslocamentoVoltaMin ?? 30));
+  const [taxa, setTaxa] = useState(partida?.taxaReais ?? "0");
+  const [metros, setMetros] = useState<number | null>(partida?.distanciaMetros ?? null);
   const [calculando, iniciarCalculo] = useTransition();
   const [avisoRota, setAvisoRota] = useState<{ ok: boolean; texto: string } | null>(null);
 
@@ -137,15 +154,15 @@ export function FormularioAtendimento({
   }
 
   const inicial = precoDoMomento(
-    atendimento ? servicos.find((x) => x.id === atendimento.servicoId) : servicoInicial,
-    atendimento?.data ?? dataInicial ?? "",
-    atendimento?.hora ?? "",
-    atendimento?.local ?? "ESTUDIO",
+    partida ? servicos.find((x) => x.id === partida.servicoId) : servicoInicial,
+    partida?.data ?? dataInicial ?? "",
+    partida?.hora ?? "",
+    partida?.local ?? "ESTUDIO",
   );
 
-  const [preco, setPreco] = useState(atendimento?.precoReais ?? paraCampoReal(inicial.centavos));
+  const [preco, setPreco] = useState(partida?.precoReais ?? paraCampoReal(inicial.centavos));
   const [sinal, setSinal] = useState(
-    atendimento?.sinalReais ??
+    partida?.sinalReais ??
       paraCampoReal(
         calcularSinal(
           inicial.centavos,
@@ -172,8 +189,8 @@ export function FormularioAtendimento({
    * atendimento já combinado só porque você abriu para mexer no horário. Por
    * isso um atendimento que já existe nasce com o preço travado.
    */
-  const [precoManual, setPrecoManual] = useState(!!atendimento);
-  const [sinalManual, setSinalManual] = useState(!!atendimento);
+  const [precoManual, setPrecoManual] = useState(!!partida);
+  const [sinalManual, setSinalManual] = useState(!!partida);
 
   const servico = servicos.find((s) => s.id === servicoId);
   const cliente = clientes.find((c) => c.id === clienteId);
@@ -601,7 +618,7 @@ export function FormularioAtendimento({
         <Campo rotulo="Observações" erro={erro("observacoes")} dica="Opcional.">
           <AreaTexto
             name="observacoes"
-            defaultValue={atendimento?.observacoes ?? ""}
+            defaultValue={partida?.observacoes ?? ""}
             placeholder="Ex: levar paleta de tons frios"
           />
         </Campo>

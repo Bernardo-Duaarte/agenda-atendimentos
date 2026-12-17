@@ -31,6 +31,7 @@ PostgreSQL no Supabase · Tailwind 4 · publicado na Vercel.
 | Os números do relatório do mês ou do ano | [`src/lib/relatorio.ts`](src/lib/relatorio.ts) |
 | Como a cliente te conheceu (a lista de origens) | [`src/lib/origem.ts`](src/lib/origem.ts) |
 | Bloqueio de horário (folga, viagem) | [`src/lib/agenda.ts`](src/lib/agenda.ts) → `bloqueioChoca` |
+| A cor de cada profissional na agenda, ou o filtro "você / equipe" | [`src/lib/pessoas.ts`](src/lib/pessoas.ts) + os tokens `--pessoa-*` no [`globals.css`](src/app/globals.css) |
 | O texto do lembrete no WhatsApp | [`src/lib/whatsapp.ts`](src/lib/whatsapp.ts) |
 | Como se busca uma cliente (acento, telefone) | [`src/lib/busca.ts`](src/lib/busca.ts) |
 | O que vale como telefone | [`src/lib/telefone.ts`](src/lib/telefone.ts) |
@@ -106,6 +107,7 @@ sem subir servidor e a mesma regra roda nos dois lados.
 - [`agenda-consulta.ts`](src/lib/agenda-consulta.ts) — as consultas ao banco
 - [`calendario-mes.ts`](src/lib/calendario-mes.ts) — grade do mês
 - [`janela.ts`](src/lib/janela.ts) — a janela de horário normal, lida da configuração
+- [`pessoas.ts`](src/lib/pessoas.ts) — quem atende: a cor de cada uma (pela **ordem de cadastro**, para ninguém trocar de cor quando entra alguém nova) e o filtro "você / equipe / fulana". A cor nunca informa sozinha: quando o dia tem mais de uma pessoa, o nome aparece escrito ao lado
 - [`tempo.ts`](src/lib/tempo.ts) — **a única fronteira** entre UTC (banco) e São Paulo (tela)
 
 ### Clientes

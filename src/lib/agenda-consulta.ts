@@ -37,6 +37,21 @@ export async function atendimentosDoDia(dataTexto: string) {
   });
 }
 
+/**
+ * Todas as profissionais, na ordem de cadastro.
+ *
+ * Inclui as inativas: uma parceira que parou de atender continua dona dos
+ * atendimentos antigos dela, e eles precisam do nome e da cor para não
+ * aparecerem como se fossem seus. A ordem é o que distribui as cores — ver
+ * `coresDaEquipe` em `src/lib/pessoas.ts`.
+ */
+export async function profissionaisDaAgenda() {
+  return prisma.profissional.findMany({
+    orderBy: { criadoEm: "asc" },
+    select: { id: true, nome: true, ativo: true },
+  });
+}
+
 /** Os próximos atendimentos, para a tela inicial. */
 export async function proximosAtendimentos(quantos = 5) {
   return prisma.agendamento.findMany({
@@ -81,7 +96,7 @@ export async function resumoDoDia(dataTexto: string) {
 
   const config = await prisma.configuracao.findUnique({
     where: { id: "unica" },
-    select: { calendarioExternoUrl: true },
+    select: { calendarioExternoUrl: true, nomeProfissional: true },
   });
 
   const [atendimentos, conflitos, externos, bloqueios] = await Promise.all([
@@ -125,6 +140,8 @@ export async function resumoDoDia(dataTexto: string) {
 
   return {
     atendimentos,
+    /** Seu nome, para a etiqueta de quem atende. Vazio quando não preenchido. */
+    seuNome: config?.nomeProfissional?.trim() || "Você",
     bloqueios,
     choquesBloqueio,
     conflitos,

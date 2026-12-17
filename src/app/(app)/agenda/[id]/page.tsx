@@ -264,6 +264,16 @@ export default async function PaginaAtendimento(props: PageProps<"/agenda/[id]">
           </form>
         )}
 
+        {/* Para o dia de festa, em que a mesma cliente tem seis horários
+            seguidos e só muda a hora e o serviço. É um link, e não uma ação:
+            nada é gravado até você conferir e salvar o novo. */}
+        <Link
+          href={`/agenda/novo?copiar=${a.id}`}
+          className="rounded-lg border border-borda px-4 py-2 text-sm font-medium text-texto-suave transition hover:bg-superficie-suave"
+        >
+          Duplicar
+        </Link>
+
         {(a.status === "PENDENTE" || a.status === "PRE_AGENDAMENTO") && (
           <form action={mudarStatus}>
             <input type="hidden" name="id" value={a.id} />

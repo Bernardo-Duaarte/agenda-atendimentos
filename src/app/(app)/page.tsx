@@ -2,10 +2,16 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { exigirSessao } from "@/lib/sessao";
-import { proximosAtendimentos, resumoDoDia, hojeEmSaoPaulo } from "@/lib/agenda-consulta";
+import {
+  hojeEmSaoPaulo,
+  profissionaisDaAgenda,
+  proximosAtendimentos,
+  resumoDoDia,
+} from "@/lib/agenda-consulta";
+import { coresDaEquipe, corDe, primeiroNome } from "@/lib/pessoas";
 import { dataCurta, hora } from "@/lib/tempo";
 import { formatarReal } from "@/lib/dinheiro";
-import { BotaoLink, Cartao, Etiqueta } from "@/components/ui";
+import { BotaoLink, Cartao, Etiqueta, EtiquetaPessoa } from "@/components/ui";
 import { ESTOQUE_ATIVO } from "@/lib/recursos";
 import { resumoDoEstoque } from "@/lib/estoque";
 
@@ -26,6 +32,13 @@ export default async function Inicio() {
     ESTOQUE_ATIVO ? resumoDoEstoque() : null,
   ]);
   const deHoje = doDia.atendimentos.filter((a) => a.status !== "CANCELADO");
+
+  // As mesmas cores e a mesma regra da tela do dia: o nome só entra quando há
+  // mais de uma pessoa em jogo. Ver src/lib/pessoas.ts.
+  const profissionais = await profissionaisDaAgenda();
+  const cores = coresDaEquipe(profissionais);
+  const nomes = new Map(profissionais.map((x) => [x.id, primeiroNome(x.nome)]));
+  const temEquipe = deHoje.some((a) => a.profissionalId !== null);
 
   return (
     <>
@@ -49,11 +62,25 @@ export default async function Inicio() {
               href={`/agenda/${a.id}`}
               className="flex items-center gap-4 px-5 py-3 transition hover:bg-superficie-suave"
             >
+              <span
+                className={`h-8 w-1 shrink-0 rounded-full ${corDe(a.profissionalId, cores)}`}
+                aria-hidden
+              />
               <span className="w-12 shrink-0 font-mono text-sm font-semibold text-texto">{hora(a.inicio)}</span>
               <span className="min-w-0 flex-1 truncate text-sm text-texto">
                 {a.cliente.nome}
                 <span className="text-texto-fraco"> · {a.servico.nome}</span>
               </span>
+              {temEquipe && (
+                <EtiquetaPessoa
+                  nome={
+                    a.profissionalId
+                      ? (nomes.get(a.profissionalId) ?? "parceira")
+                      : primeiroNome(doDia.seuNome)
+                  }
+                  cor={corDe(a.profissionalId, cores)}
+                />
+              )}
               {a.local === "DOMICILIO" && <Etiqueta>domicílio</Etiqueta>}
             </Link>
           ))}

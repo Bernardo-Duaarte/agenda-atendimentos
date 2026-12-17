@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { exigirSessao } from "@/lib/sessao";
-import { atendimentosDoMes, hojeEmSaoPaulo } from "@/lib/agenda-consulta";
+import { atendimentosDoMes, hojeEmSaoPaulo, profissionaisDaAgenda } from "@/lib/agenda-consulta";
+import { coresDaEquipe, corDe } from "@/lib/pessoas";
 import { semanasDoMes } from "@/lib/calendario-mes";
 import { deslocarMes, mesAtual } from "@/lib/relatorio";
 import { hora } from "@/lib/tempo";
@@ -26,10 +27,15 @@ export default async function PaginaMes(props: PageProps<"/agenda/mes">) {
   const mes = typeof m === "string" && /^\d{4}-\d{2}$/.test(m) ? m : atual;
   const hoje = hojeEmSaoPaulo();
 
-  const [porDia, semanas] = await Promise.all([
+  const [porDia, profissionais, semanas] = await Promise.all([
     atendimentosDoMes(mes),
+    profissionaisDaAgenda(),
     Promise.resolve(semanasDoMes(mes)),
   ]);
+
+  // As mesmas cores da tela do dia: no mês elas só dizem "este dia é seu" ou
+  // "tem parceira nele", que é o quanto cabe numa célula desse tamanho.
+  const cores = coresDaEquipe(profissionais);
 
   const doMes = [...porDia.entries()].filter(([d]) => d.startsWith(mes));
   const totalAtendimentos = doMes.reduce(
@@ -124,15 +130,25 @@ export default async function PaginaMes(props: PageProps<"/agenda/mes">) {
                       atendimento, que já responde "esse dia tem coisa?". */}
                   <div className="mt-1 flex flex-wrap gap-0.5 sm:hidden">
                     {lista.slice(0, 4).map((a) => (
-                      <span key={a.id} className="h-1.5 w-1.5 rounded-full bg-marca" />
+                      <span
+                        key={a.id}
+                        className={`h-1.5 w-1.5 rounded-full ${corDe(a.profissionalId, cores)}`}
+                      />
                     ))}
                   </div>
 
                   <div className="mt-1 hidden space-y-0.5 sm:block">
                     {lista.slice(0, 3).map((a) => (
-                      <p key={a.id} className="truncate text-[11px] leading-tight text-texto-suave">
-                        <span className="font-mono text-texto-fraco">{hora(a.inicio)}</span>{" "}
-                        {a.cliente.nome.split(" ")[0]}
+                      <p
+                        key={a.id}
+                        className="flex items-center gap-1 truncate text-[11px] leading-tight text-texto-suave"
+                      >
+                        <span
+                          className={`h-1.5 w-1.5 shrink-0 rounded-full ${corDe(a.profissionalId, cores)}`}
+                          aria-hidden
+                        />
+                        <span className="font-mono text-texto-fraco">{hora(a.inicio)}</span>
+                        <span className="truncate">{a.cliente.nome.split(" ")[0]}</span>
                       </p>
                     ))}
                     {lista.length > 3 && (

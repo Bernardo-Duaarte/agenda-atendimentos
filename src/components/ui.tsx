@@ -109,6 +109,22 @@ export function Etiqueta({ children, tom = "neutro" }: { children: ReactNode; to
 }
 
 /**
+ * Quem vai atender, com a cor dela.
+ *
+ * O nome vem escrito ao lado da cor, e não no lugar dela: cor sozinha não diz
+ * nada a quem não distingue cores, nem a quem ainda não decorou de quem é
+ * cada tom. A classe da cor vem pronta de `src/lib/pessoas.ts`.
+ */
+export function EtiquetaPessoa({ nome, cor }: { nome: string; cor: string }) {
+  return (
+    <span className="inline-flex items-center gap-1.5 rounded-full bg-superficie-suave px-2 py-0.5 text-xs font-medium text-texto-suave">
+      <span className={`h-1.5 w-1.5 rounded-full ${cor}`} aria-hidden />
+      {nome}
+    </span>
+  );
+}
+
+/**
  * Aparência de cada estado do atendimento, num lugar só.
  *
  * Estava duplicada na tela do dia e na do atendimento, o que já tinha feito
