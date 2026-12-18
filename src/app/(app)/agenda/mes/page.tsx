@@ -6,7 +6,7 @@ import { semanasDoMes } from "@/lib/calendario-mes";
 import { deslocarMes, mesAtual } from "@/lib/relatorio";
 import { hora } from "@/lib/tempo";
 import { formatarReal } from "@/lib/dinheiro";
-import { Cartao } from "@/components/ui";
+import { BotaoLink, Cartao } from "@/components/ui";
 
 const MESES = [
   "janeiro", "fevereiro", "março", "abril", "maio", "junho",
@@ -64,12 +64,7 @@ export default async function PaginaMes(props: PageProps<"/agenda/mes">) {
               : `${totalAtendimentos} atendimento${totalAtendimentos > 1 ? "s" : ""} · ${formatarReal(totalPrevisto)}`}
           </p>
         </div>
-        <Link
-          href="/agenda"
-          className="rounded-lg border border-borda px-4 py-2 text-sm font-medium text-texto-suave transition hover:bg-superficie-suave"
-        >
-          Ver por dia
-        </Link>
+        <BotaoLink href="/agenda/novo">Marcar atendimento</BotaoLink>
       </div>
 
       <nav className="mb-5 flex flex-wrap items-center gap-2">
@@ -92,6 +87,15 @@ export default async function PaginaMes(props: PageProps<"/agenda/mes">) {
           className="rounded-lg border border-borda px-3 py-1.5 text-sm font-medium text-texto-suave transition hover:bg-superficie-suave"
         >
           Próximo mês →
+        </Link>
+
+        {/* O caminho de volta: a aba Agenda abre aqui, então o dia de hoje
+            precisa estar a um clique, e não só pela célula certa da grade. */}
+        <Link
+          href="/agenda"
+          className="rounded-lg border border-borda px-3 py-1.5 text-sm font-medium text-marca transition hover:bg-superficie-suave"
+        >
+          Ver o dia de hoje
         </Link>
       </nav>
 

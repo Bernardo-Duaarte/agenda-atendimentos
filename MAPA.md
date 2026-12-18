@@ -56,7 +56,7 @@ Tudo sob `src/app/`. A pasta `(app)` é a área logada; `entrar` fica fora dela.
 | --- | --- | --- |
 | `/` | [`(app)/page.tsx`](<src/app/(app)/page.tsx>) | Início: o dia de hoje e os próximos |
 | `/agenda` | [`(app)/agenda/`](<src/app/(app)/agenda/>) | Um dia por vez |
-| `/agenda/mes` | [`(app)/agenda/mes/`](<src/app/(app)/agenda/mes/>) | Grade do mês |
+| `/agenda/mes` | [`(app)/agenda/mes/`](<src/app/(app)/agenda/mes/>) | Grade do mês — **é aqui que a aba "Agenda" cai**, não em `/agenda` |
 | `/agenda/novo` | [`(app)/agenda/novo/`](<src/app/(app)/agenda/novo/>) | Marcar atendimento |
 | `/agenda/[id]` | [`(app)/agenda/[id]/`](<src/app/(app)/agenda/[id]/>) | Ficha do atendimento: status, pagamentos, lembrete |
 | `/clientes` | [`(app)/clientes/`](<src/app/(app)/clientes/>) | Lista com busca |

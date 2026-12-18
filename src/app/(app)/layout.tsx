@@ -8,7 +8,10 @@ import { ESTOQUE_ATIVO } from "@/lib/recursos";
 
 const abas = [
   { href: "/", rotulo: "Início" },
-  { href: "/agenda", rotulo: "Agenda" },
+  // A aba abre o mês, não o dia: "como está minha semana" é a pergunta de quem
+  // clica em Agenda. O dia de hoje já está no Início, e um toque na célula do
+  // mês abre o dia — o caminho contrário (dia → mês) custava um clique a mais.
+  { href: "/agenda/mes", rotulo: "Agenda" },
   { href: "/clientes", rotulo: "Clientes" },
   { href: "/servicos", rotulo: "Serviços" },
   { href: "/financeiro", rotulo: "Financeiro" },
